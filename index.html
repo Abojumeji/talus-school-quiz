@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Talus School — Quiz</title>
+
+    <!-- Roboto font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg-dark: #10121a;
+        --card: #0d0f14;
+        --talus-green: #22caad;
+        --talus-blue: #00bcd6;
+        --muted: #a1a1a1;
+        --white: #ffffff;
+        --max-width: 920px;
+        --radius: 12px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Roboto", sans-serif;
+        background: linear-gradient(180deg, var(--bg-dark) 0%, #0b0c11 100%);
+        color: var(--white);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 36px;
+        min-height: 100vh;
+      }
+
+      .app {
+        width: 100%;
+        max-width: var(--max-width);
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: 0.2px;
+      }
+      .hero-sub {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .card {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.02),
+          rgba(255, 255, 255, 0.01)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        padding: 22px;
+        border-radius: var(--radius);
+        width: 100%;
+        box-shadow: 0 8px 30px rgba(2, 6, 23, 0.6);
+      }
+
+      .quiz-meta {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .progress {
+        flex: 1;
+        height: 10px;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .progress > i {
+        display: block;
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(
+          90deg,
+          var(--talus-green),
+          var(--talus-blue)
+        );
+        border-radius: 8px;
+        transition: width 350ms ease;
+      }
+      .score {
+        font-weight: 500;
+        color: var(--talus-green);
+        font-size: 14px;
+      }
+
+      .question {
+        margin-top: 8px;
+        font-size: 18px;
+        font-weight: 500;
+      }
+      .options {
+        margin-top: 16px;
+        display: grid;
+        gap: 10px;
+      }
+      .option {
+        padding: 12px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        cursor: pointer;
+        transition: transform 120ms ease, border-color 120ms ease;
+        user-select: none;
+      }
+      .option:hover {
+        transform: translateY(-3px);
+      }
+      .option.selected {
+        border-color: rgba(34, 202, 173, 0.9);
+        box-shadow: 0 6px 18px rgba(34, 202, 173, 0.08);
+      }
+      .option.correct {
+        border-color: rgba(0, 188, 214, 0.95);
+        background: rgba(0, 188, 214, 0.06);
+      }
+      .option.wrong {
+        border-color: rgba(225, 91, 83, 0.95);
+        background: rgba(225, 91, 83, 0.04);
+      }
+
+      .controls {
+        display: flex;
+        gap: 12px;
+        margin-top: 18px;
+      }
+      button {
+        background: var(--talus-green);
+        color: var(--white);
+        border: none;
+        padding: 10px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button.secondary {
+        background: transparent;
+        color: var(--white);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .explain {
+        margin-top: 14px;
+        padding: 12px;m
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 8px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      /* leaderboard */
+      .leaderboard {
+        margin-top: 18px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      footer {
+        margin-top: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      /* responsive */
+      @media (max-width: 640px) {
+        body {
+          padding: 18px;
+        }
+        .question {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div>
+          <h1>Talus School — Quiz</h1>
+          <div class="hero-sub">
+            Learn the essentials of Talus Labs with short quizzes
+          </div>
+        </div>
+        <div class="small">Saved locally • No account needed</div>
+      </header>
+
+      <main class="card" id="quizApp">
+        <div class="quiz-meta">
+          <div class="progress"><i id="progressBar"></i></div>
+          <div class="score" id="scoreBadge">Score: 0</div>
+        </div>
+
+        <div id="questionWrap">
+          <div class="question" id="questionText">Loading…</div>
+          <div class="options" id="options"></div>
+          <div class="explain" id="explain" style="display: none"></div>
+
+          <div class="controls">
+            <button id="submitBtn">Submit Answer</button>
+            <button class="secondary" id="nextBtn" style="display: none">
+              Next
+            </button>
+            <button class="secondary" id="resetBtn">Reset Progress</button>
+          </div>
+
+          <div class="leaderboard">
+            <div>Top (local): <span id="leaderPreview">—</span></div>
+            <div>
+              <button class="secondary" id="saveScoreBtn">Save Score</button>
+            </div>
+          </div>
+          <div
+            id="leaderboardFull"
+            style="display: none; margin-top: 16px"
+          ></div>
+        </div>
+
+        <footer>
+          <div>Questions: <span id="qCount">0</span></div>
+          <div class="small">
+            Tip: use the "Save Score" to add yourself to the leaderboard
+          </div>
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      // ========== QUESTIONS ==========
+      // Use let so you can optionally shuffle below if desired.
+      // QUESTIONS PART 1 (q1 - q25)
+      const QUESTIONS = [
+        {
+          id: "q1",
+          text: "What is the primary mission of the Talus Network as described in the litepaper?",
+          options: [
+            "To create a social media platform for AI",
+            "To build decentralized infrastructure for autonomous on-chain agents",
+            "To operate a centralized AI cloud",
+            "To provide a marketplace only for NFTs",
+          ],
+          answer: 1,
+          explain:
+            "Talus aims to provide decentralized infrastructure enabling autonomous AI agents to operate on-chain.",
+        },
+        {
+          id: "q2",
+          text: "Which programming stack does Talus adopt as its primary technology?",
+          options: [
+            "Solidity / EVM",
+            "Sui Move",
+            "Rust / Substrate",
+            "WASM-based chain",
+          ],
+          answer: 1,
+          explain:
+            "The litepaper states Talus adopts the Sui Move stack as its primary technology.",
+        },
+        {
+          id: "q3",
+          text: "In the litepaper, Talus introduces TAF. What does TAF stand for?",
+          options: [
+            "Talus Agentic Framework",
+            "Token Allocation Formula",
+            "Trusted Access Filter",
+            "Talus Application Function",
+          ],
+          answer: 0,
+          explain:
+            "TAF stands for Talus Agentic Framework, which defines interfaces for off-chain computation and workflows.",
+        },
+        {
+          id: "q4",
+          text: "TAF represents workflows as what data structure?",
+          options: [
+            "Binary Trees",
+            "Linked Lists",
+            "Directed Acyclic Graphs (DAGs)",
+            "Key-value pairs only",
+          ],
+          answer: 2,
+          explain:
+            "TAF defines Talus Workflows represented as Directed Acyclic Graphs for modular execution.",
+        },
+        {
+          id: "q5",
+          text: "What two broad capabilities did the litepaper say are “missing” from current decentralized systems?",
+          options: [
+            "A decentralized wallet and a bridge",
+            "A “brain” to think and a “hand” to act",
+            "More validators and faster blocks",
+            "More NFT standards and marketplaces",
+          ],
+          answer: 1,
+          explain:
+            "The litepaper describes the absence of a “brain” for decision-making and a “hand” for automated execution.",
+        },
+        {
+          id: "q6",
+          text: "Which protocol is described as the execution layer that implements TAF?",
+          options: ["Nexus", "Plex", "Aurora", "Helix"],
+          answer: 0,
+          explain:
+            "Nexus is the decentralized execution protocol implementing TAF and verifiable agent workflows.",
+        },
+        {
+          id: "q7",
+          text: "What role does the Leader network play in Talus’s design?",
+          options: [
+            "It stores NFTs",
+            "It coordinates off-chain tools, on-chain tools, and workflow execution",
+            "It acts as a centralized oracle service",
+            "It mints the $US token",
+          ],
+          answer: 1,
+          explain:
+            "The Leader network coordinates workflow execution, linking off-chain tools, on-chain tools, and verification.",
+        },
+        {
+          id: "q8",
+          text: "Talus Agent is best described as:",
+          options: [
+            "A UI library for web apps",
+            "A shared on-chain entity that manages authority and resources for workflows",
+            "A payment processor",
+            "A centralized AI model host",
+          ],
+          answer: 1,
+          explain:
+            "A Talus Agent is a shared entity that manages authority over resources and delegates to Talus Tools.",
+        },
+        {
+          id: "q9",
+          text: "Talus Tools in the TAF are intended to be:",
+          options: [
+            "Onchain-only smart contracts",
+            "Abstracted services (on-chain or off-chain) that are callable within workflows",
+            "Only front-end widgets",
+            "Only data storage modules",
+          ],
+          answer: 1,
+          explain:
+            "Talus Tools abstract general data services and can be on-chain or off-chain services used in workflows.",
+        },
+        {
+          id: "q10",
+          text: "What guarantee does TAF provide to facilitate tool usage and payments?",
+          options: [
+            "Centralized escrow by Talus Labs",
+            "Delivery-versus-payment resolution",
+            "Manual arbitration by a team",
+            "Free usage for all tools",
+          ],
+          answer: 1,
+          explain:
+            "TAF provides a delivery-versus-payment guarantee to ensure secure interactions between parties.",
+        },
+        {
+          id: "q11",
+          text: "Which business layer allows tool developers to publish and monetize Talus Tools?",
+          options: [
+            "Agent Marketplace (AM)",
+            "Tool Marketplace (TM)",
+            "NFT Marketplace",
+            "DEX Layer",
+          ],
+          answer: 1,
+          explain:
+            "The Tool Marketplace (TM) is where developers publish and monetize Talus Tools.",
+        },
+        {
+          id: "q12",
+          text: "Agent-as-a-Service (AaaS) enables what capability?",
+          options: [
+            "Developers provide autonomous agents as services to other applications",
+            "Anonymous token swaps",
+            "Creating NFT collections",
+            "Only on-chain storage for AI models",
+          ],
+          answer: 0,
+          explain:
+            "AaaS allows applications to compose Talus Agents from tools and offer them as autonomous services.",
+        },
+        {
+          id: "q13",
+          text: "The litepaper describes a product called Talus Vision. What is it?",
+          options: [
+            "A browser plugin for wallets",
+            "A no-code visual workflow builder for Nexus",
+            "An AI image generator",
+            "An NFT marketplace",
+          ],
+          answer: 1,
+          explain:
+            "Talus Vision is a no-code visual workflow builder to design, test, and deploy workflows and agents.",
+        },
+        {
+          id: "q14",
+          text: "IDOL.fun showcases which use cases?",
+          options: [
+            "Agent launchpad and agent gamification (AvA)",
+            "Stablecoin issuance",
+            "File storage",
+            "Cross-chain swaps",
+          ],
+          answer: 0,
+          explain:
+            "IDOL.fun demonstrates the Idol Launchpad for chat agents and AvA (Agent vs Agent) gaming.",
+        },
+        {
+          id: "q15",
+          text: "Which of the following is a core token in the Talus ecosystem?",
+          options: [
+            "TAL",
+            "US (written as $US in the litepaper)",
+            "SUI",
+            "TALUS-token (different from $US)",
+          ],
+          answer: 1,
+          explain:
+            "The litepaper refers to the ecosystem token as $US, used for payments, staking, and privileges.",
+        },
+        {
+          id: "q16",
+          text: "What is the total supply of the $US token as specified in the litepaper?",
+          options: ["1 billion", "5 billion", "10 billion", "100 billion"],
+          answer: 2,
+          explain: "The litepaper states $US has a total supply of 10 billion.",
+        },
+        {
+          id: "q17",
+          text: 'One of $US’s primary functions is "Payment." For what is $US used as payment in Nexus workflows?',
+          options: [
+            "To prioritize workflow execution and pay for trusted execution",
+            "To pay validator gas on Ethereum",
+            "To buy NFTs only",
+            "To pay for external cloud compute directly",
+          ],
+          answer: 0,
+          explain:
+            "$US is used to prioritize workflow execution or pay for trusted execution within Nexus.",
+        },
+        {
+          id: "q18",
+          text: "What is the Loyalty Reward Program (LRP) designed for?",
+          options: [
+            "To sell NFTs to users",
+            "To allow token holders to lock $US and share a reward pool before staking is launched",
+            "To list $US on exchanges",
+            "To provide free compute credits",
+          ],
+          answer: 1,
+          explain:
+            "LRP lets holders lock $US to participate in a reward pool before full decentralized staking launches.",
+        },
+        {
+          id: "q19",
+          text: "How does Talus propose to bootstrap initial availability of the Leader network?",
+          options: [
+            "By using a centralized cloud provider",
+            "Starting with an initial leader setup, then moving to TEEs and permissionless leaders",
+            "By relying on a single operator forever",
+            "By delegating to an external oracle",
+          ],
+          answer: 1,
+          explain:
+            "Talus plans an initial leader setup for reliability, transitioning to TEEs and eventually permissionless leaders.",
+        },
+        {
+          id: "q20",
+          text: "Which programming model in Sui Move does the litepaper say is well-suited for TAF?",
+          options: [
+            "Functional-only model",
+            "Object-centric programming model",
+            "Actor model",
+            "Procedural C-like model",
+          ],
+          answer: 1,
+          explain:
+            "Sui Move’s object-centric programming model aligns with TAF’s modular object and resource management.",
+        },
+        {
+          id: "q21",
+          text: "What does the Nexus Onchain Package (NOP) primarily define?",
+          options: [
+            "Front-end UI components",
+            "Common data structures and packages used by Talus tools and agents",
+            "Docker images for agents",
+            "A token minting process only",
+          ],
+          answer: 1,
+          explain:
+            "NOP defines common data structures used by Talus Tools and Agent packages on-chain.",
+        },
+        {
+          id: "q22",
+          text: "The litepaper emphasizes the importance of verifiability. What aspect of Talus specifically supports verifiable execution?",
+          options: [
+            "Use of centralized logs",
+            "Nexus and coordinated Leader network enabling verifiable workflow execution",
+            "Off-chain manual audits only",
+            "Encrypted private chains without proofs",
+          ],
+          answer: 1,
+          explain:
+            "Nexus and the Leader network are designed to enable verifiable, trust-minimized workflow execution.",
+        },
+        {
+          id: "q23",
+          text: "TAF abstracts general data services as Talus Tools and arranges their execution into:",
+          options: [
+            "Monolithic smart contracts",
+            "Talus Workflows",
+            "Off-chain spreadsheets",
+            "Single-step transactions only",
+          ],
+          answer: 1,
+          explain:
+            "TAF arranges tools into Talus Workflows, enabling modular and composable task execution.",
+        },
+        {
+          id: "q24",
+          text: "Which of the following is a feature timeline Talus envisions for the Leader network?",
+          options: [
+            "Immediate permissionless participation from day one",
+            "Start centralized, progress to TEEs, then permissionless decentralized leaders",
+            "Remain centralized indefinitely",
+            "Outsource to other blockchains",
+          ],
+          answer: 1,
+          explain:
+            "Talus plans to boot with an initial leader setup, move to TEEs for secure execution, then permissionless leaders.",
+        },
+        {
+          id: "q25",
+          text: "Which mechanism does Talus propose for rewarding early Nexus usage?",
+          options: [
+            "Airdrops unrelated to use",
+            "Nexus Subsidy paid from a fixed token pool Pe based on workflow gas fees",
+            "Monthly subscriptions",
+            "Free tool usage forever",
+          ],
+          answer: 1,
+          explain:
+            "Nexus Subsidy uses a fixed pool Pe to reward users based on workflow gas fee references.",
+        },
+        {
+          id: "q26",
+          text: "How does Talus plan to handle tool monetization within the ecosystem?",
+          options: [
+            "Tools are always free",
+            "Tool developers publish tools to the Tool Marketplace and get paid per execution",
+            "Talus Labs centrally pays all tools",
+            "Tools pay users to execute workflows",
+          ],
+          answer: 1,
+          explain:
+            "Tool developers monetize by publishing to the Tool Marketplace where tools are paid when executed.",
+        },
+        {
+          id: "q27",
+          text: "What is one stated advantage of using a hybrid off-chain/on-chain architecture for AI agents in Talus?",
+          options: [
+            "Eliminates need for any on-chain coordination",
+            "Balances security and performance by offloading heavy compute off-chain while coordinating on-chain",
+            "Makes everything fully centralized",
+            "Prevents any interaction with external services",
+          ],
+          answer: 1,
+          explain:
+            "Hybrid architectures allow heavy compute off-chain while using on-chain coordination for security and identity.",
+        },
+        {
+          id: "q28",
+          text: "Which of the following best describes the Agent Marketplace (AM)?",
+          options: [
+            "A place for validators to sell stake",
+            "A marketplace where agent developers publish agents for users to interact with",
+            "A centralized cloud service",
+            "A file storage market",
+          ],
+          answer: 1,
+          explain:
+            "The Agent Marketplace lets developers publish autonomous agents that users can use or customize.",
+        },
+        {
+          id: "q29",
+          text: "What economic effect does Talus expect from combining Tool Marketplace, Agent Marketplace, and AaaS?",
+          options: [
+            "No network effects",
+            "A compounding loop where tools, agents, and apps mutually reinforce demand and adoption",
+            "Only short-term speculation",
+            "Decreased protocol usage",
+          ],
+          answer: 1,
+          explain:
+            "Talus expects these layers to create compounding network effects that increase demand for tools and agents.",
+        },
+        {
+          id: "q30",
+          text: "Which governance or privilege benefit is tied to long-term $US holders according to the litepaper?",
+          options: [
+            "No special benefits",
+            "Access to governance and exclusive community privileges (royalty membership)",
+            "Free off-chain compute forever",
+            "Guaranteed validator rewards",
+          ],
+          answer: 1,
+          explain:
+            "Long-term $US holders gain governance access and exclusive privileges as part of the token utility.",
+        },
+        {
+          id: "q31",
+          text: "If protocol revenue falls below a threshold, what does Talus propose to do with priority fee income?",
+          options: [
+            "Distribute entirely to developers",
+            "Burn the priority fee income to reduce circulating supply",
+            "Convert to SUI and stake",
+            "Pause Nexus operations",
+          ],
+          answer: 1,
+          explain:
+            "Talus proposes burning priority fee income when revenue is below a threshold to manage supply and scarcity.",
+        },
+        {
+          id: "q32",
+          text: "When protocol revenue exceeds a certain threshold, where is fee income distributed?",
+          options: [
+            "Only to Talus Labs",
+            "Directly to Nexus Leaders performing coordination work",
+            "To a centralized treasury exclusively",
+            "To third-party cloud providers",
+          ],
+          answer: 1,
+          explain:
+            "When revenue is above threshold, fees are distributed to Nexus Leaders who perform coordination.",
+        },
+        {
+          id: "q33",
+          text: "What is the stated business model for tool developers in the Tool Marketplace?",
+          options: [
+            "They are volunteers only",
+            "They earn payments from each tool execution via Nexus delivery-versus-payment",
+            "They must pay Talus to list tools",
+            "They receive tokens unrelated to usage",
+          ],
+          answer: 1,
+          explain:
+            "Tool developers are paid per execution and benefit from the ecosystem’s delivery-versus-payment guarantees.",
+        },
+        {
+          id: "q34",
+          text: "Which of the following is an example application use case mentioned for Talus?",
+          options: [
+            "Automated AI traders that manage assets autonomously",
+            "Pure image hosting",
+            "Traditional banking only",
+            "Standalone NFT galleries",
+          ],
+          answer: 0,
+          explain:
+            "The litepaper describes use cases like autonomous AI traders that can manage assets with reduced manual intervention.",
+        },
+        {
+          id: "q35",
+          text: 'What does the litepaper mean by saying agents can be "economically productive actors"?',
+          options: [
+            "Agents can mint NFTs only",
+            "Agents can own assets, transact, generate value, and act autonomously for economic activity",
+            "Agents can only read data",
+            "Agents are fictional and do not transact",
+          ],
+          answer: 1,
+          explain:
+            "Agents acting as economically productive actors can transact, own assets, and generate economic value.",
+        },
+        {
+          id: "q36",
+          text: "How does the litepaper propose developers can define Talus Agents?",
+          options: [
+            "Using centralized API keys only",
+            "By creating custom on-chain data structures that manage permissions and capabilities",
+            "By writing python scripts only",
+            "By using proprietary binaries",
+          ],
+          answer: 1,
+          explain:
+            "Developers define agents with custom on-chain data structures that manage permissions and delegate tool usage.",
+        },
+        {
+          id: "q37",
+          text: "Which term describes the relationship between on-chain coordination and off-chain compute in Talus?",
+          options: [
+            "Decoupled and hybrid — on-chain coordination with off-chain compute",
+            "Fully on-chain compute only",
+            "Fully off-chain with no on-chain records",
+            "Synchronous only",
+          ],
+          answer: 0,
+          explain:
+            "Talus uses a hybrid approach: off-chain compute for heavy tasks with on-chain coordination and identity.",
+        },
+        {
+          id: "q38",
+          text: "What is the role of TEEs in Talus’s roadmap for the Leader network?",
+          options: [
+            "To replace smart contracts entirely",
+            "To provide secure execution in a distributed leader network as an intermediate step",
+            "To mine $US tokens",
+            "To host the website",
+          ],
+          answer: 1,
+          explain:
+            "TEEs (Trusted Execution Environments) are planned for secure execution as the Leader network decentralizes.",
+        },
+        {
+          id: "q39",
+          text: "Which of the following is NOT described as a revenue or incentive mechanism in the litepaper?",
+          options: [
+            "Nexus priority fees converted to $US",
+            "Loyalty Reward Program staking pool",
+            "Selling user personal data",
+            "Leader revenue distribution",
+          ],
+          answer: 2,
+          explain:
+            "Selling user personal data is not a proposed mechanism; the litepaper focuses on usage-based and staking rewards.",
+        },
+        {
+          id: "q40",
+          text: "What does the litepaper identify as a central challenge when integrating AI with blockchains?",
+          options: [
+            "Lack of color schemes for UI",
+            "Handling asynchronous off-chain computation and verifiable result delivery",
+            "Insufficient NFT standards",
+            "Too many tokens",
+          ],
+          answer: 1,
+          explain:
+            "A central challenge is enabling asynchronous off-chain computation with verifiable delivery and payment resolution.",
+        },
+        {
+          id: "q41",
+          text: "Which application demonstrates agent gamification in Talus’s product array?",
+          options: [
+            "Talus Vision",
+            "IDOL.fun — AvA (Agent vs Agent) gaming",
+            "Nexus CLI",
+            "Tool Market Explorer",
+          ],
+          answer: 1,
+          explain:
+            "IDOL.fun includes AvA gaming, showcasing agent gamification and provably fair outcomes.",
+        },
+        {
+          id: "q42",
+          text: "What is the intended guarantee for secure execution and payment in Talus workflows?",
+          options: [
+            "Users pay after manual verification only",
+            "Delivery-versus-payment guarantees built into Nexus and TAF",
+            "No payments required",
+            "Third-party escrow only",
+          ],
+          answer: 1,
+          explain:
+            "Nexus and TAF provide delivery-versus-payment guarantees to secure execution and payments.",
+        },
+        {
+          id: "q43",
+          text: "Which of the following would be an example of a Talus Tool?",
+          options: [
+            "An LLM API wrapper used within a workflow",
+            "A CSS theme",
+            "A browser extension unrelated to workflows",
+            "An offline PDF file",
+          ],
+          answer: 0,
+          explain:
+            "Talus Tools can wrap services like LLM APIs so agents can call them within workflows.",
+        },
+        {
+          id: "q44",
+          text: "The litepaper suggests Talus will deliver benefits to which groups? (select the best summary)",
+          options: [
+            "Only traders",
+            "Developers, node operators, users, and agents across the ecosystem",
+            "Only NFT collectors",
+            "Only centralized corporations",
+          ],
+          answer: 1,
+          explain:
+            "Talus aims to benefit developers, node operators, users, and agents by aligning incentives and usage.",
+        },
+        {
+          id: "q45",
+          text: "What business problem does AaaS primarily address?",
+          options: [
+            "Allowing apps to incorporate autonomous agents to improve service quality and automation",
+            "Centralized hosting of websites",
+            "Free image hosting for DApps",
+            "Creating ERC-20 tokens only",
+          ],
+          answer: 0,
+          explain:
+            "AaaS enables apps to deploy composed Talus Agents as autonomous services, improving automation and service quality.",
+        },
+        {
+          id: "q46",
+          text: "According to the litepaper, which of these is a design goal for Nexus?",
+          options: [
+            "To be a generic non-verifiable job scheduler",
+            "To support verifiable agent execution, permissionless tool hosting, and monetization",
+            "To prohibit third-party tools",
+            "To operate only during business hours",
+          ],
+          answer: 1,
+          explain:
+            "Nexus aims to support verifiable execution, permissionless tool hosting, and monetization for agents and tools.",
+        },
+        {
+          id: "q47",
+          text: "Which choice best describes how users gain eligibility for Nexus subsidies?",
+          options: [
+            "By referring friends only",
+            "By spending gas fees on workflows which makes them eligible to claim portion of $US subsidy",
+            "By staking third-party tokens only",
+            "By buying NFTs",
+          ],
+          answer: 1,
+          explain:
+            "Users who spend workflow gas fees become eligible to claim portions of the Nexus subsidy in $US.",
+        },
+        {
+          id: "q48",
+          text: "What is the purpose of the fixed token pool Pe mentioned in the litepaper?",
+          options: [
+            "To pay for the website hosting",
+            "To fund Nexus subsidies for early adopters based on gas usage",
+            "To be burned immediately",
+            "To pay salaries only",
+          ],
+          answer: 1,
+          explain:
+            "Pe is a fixed pool used to provide Nexus subsidies to reward early ecosystem usage.",
+        },
+        {
+          id: "q49",
+          text: "What mechanism does the litepaper describe for gradual reduction of subsidy rate?",
+          options: [
+            "Subsidy increases over time",
+            "A coefficient reduced from a to 0 in n equal shares of the reward pool",
+            "Subsidy stays constant forever",
+            "Subsidy is randomized daily",
+          ],
+          answer: 1,
+          explain:
+            "The rebate rate reduces gradually: a coefficient reduces from a to 0 across n equal shares of the pool.",
+        },
+        {
+          id: "q50",
+          text: "Which of the following is a key advantage of using object-centric programming (Move) for TAF?",
+          options: [
+            "It automatically trains AI models",
+            "It models resources and state as objects suited for agent state and permissions",
+            "It prevents any on-chain transactions",
+            "It requires no security checks",
+          ],
+          answer: 1,
+          explain:
+            "Object-centric programming models resources and state naturally, which maps well to agent state and permissions.",
+        },
+
+        {
+          id: "q51",
+          text: "What does the litepaper identify as Talus’s approach to privacy, security, and accessibility?",
+          options: [
+            "Ignore privacy for speed",
+            "Design a secure, scalable framework for handling data, resources, and authority for asynchronous procedures",
+            "Centralize all data under Talus Labs",
+            "Rely only on third-party cloud provider privacy",
+          ],
+          answer: 1,
+          explain:
+            "Talus designs a secure, scalable framework to handle data, resources, and authority for asynchronous workflows.",
+        },
+        {
+          id: "q52",
+          text: "What is an example of a resource Talus Agents might manage on-chain?",
+          options: [
+            "Images only",
+            "Cryptocurrency tokens and capabilities representing unique identity",
+            "Local files on a user’s computer",
+            "Printed documents",
+          ],
+          answer: 1,
+          explain:
+            "Talus Agents manage on-chain resources such as tokens and capabilities with identifiable constraints.",
+        },
+        {
+          id: "q53",
+          text: "Which of the following best describes the “delivery-versus-payment” idea in Talus?",
+          options: [
+            "Tools are delivered for free, payment later",
+            "Execution results are delivered only when payment conditions are satisfied, protecting both parties",
+            "Payment is always withheld",
+            "Only manual escrow with third parties",
+          ],
+          answer: 1,
+          explain:
+            "Delivery-versus-payment ensures tools are paid when expected results are verifiably delivered.",
+        },
+        {
+          id: "q54",
+          text: "What is the role of Nexus Leaders in the context of payments and coordination?",
+          options: [
+            "They coordinate workflows and receive priority fee income for coordination work",
+            "They only host static files",
+            "They manage front-end themes",
+            "They issue client-side certificates only",
+          ],
+          answer: 0,
+          explain:
+            "Nexus Leaders coordinate workflow execution and receive fees for their coordination work when revenue conditions are met.",
+        },
+        {
+          id: "q55",
+          text: "Which of these is a way Talus expects to increase token demand?",
+          options: [
+            "By decreasing product usage",
+            "By building product features that require $US for execution priority and services",
+            "By giving $US away forever",
+            "By minting infinite tokens",
+          ],
+          answer: 1,
+          explain:
+            "Talus increases demand by tying product features and Nexus execution priorities to $US usage.",
+        },
+        {
+          id: "q56",
+          text: "What is the relationship between Sui gas fees and $US in Nexus workflows as described?",
+          options: [
+            "Sui gas is unrelated to Nexus",
+            "Users can spend $SUI which can be converted into $US via public market purchases for Nexus fees",
+            "$US pays Sui fees directly without conversion",
+            "Sui gas is always paid by Talus Labs",
+          ],
+          answer: 1,
+          explain:
+            "Users may spend $SUI converted to $US via public market purchases as an alternative for Nexus fees.",
+        },
+        {
+          id: "q57",
+          text: "What happens to the Leader operator and tool operator stakes if they behave maliciously?",
+          options: [
+            "They are rewarded more",
+            "They can be slashed",
+            "Nothing happens",
+            "They are given governance tokens instead",
+          ],
+          answer: 1,
+          explain:
+            "Staked operators can be slashed for malicious behavior to protect the ecosystem.",
+        },
+        {
+          id: "q58",
+          text: "Which of the following best describes the “product engine” in the litepaper’s token loop?",
+          options: [
+            "A mechanism for mining $US tokens",
+            "The Talus product array that grows community and leads to more tools, agents, and use cases",
+            "A centralized marketing budget",
+            "A single app only",
+          ],
+          answer: 1,
+          explain:
+            "The product engine is the product array that attracts users and developers, driving growth and token demand.",
+        },
+        {
+          id: "q59",
+          text: "What characteristic does the litepaper emphasize for Nexus tools and agents in terms of access?",
+          options: [
+            "Permissionless and permissioned options with secure hosting",
+            "Always permissioned by Talus Labs",
+            "Only accessible to token holders",
+            "Accessible only during certain hours",
+          ],
+          answer: 0,
+          explain:
+            "Nexus supports permissionless tool hosting while allowing secure permission configurations for different use cases.",
+        },
+        {
+          id: "q60",
+          text: "What is the long-term goal for the distribution of Talus’s Leader network?",
+          options: [
+            "Remain closed and centralized",
+            "Evolve to a fully decentralized, permissionless leader network where anyone can join",
+            "Be controlled by a single company",
+            "Be replaced by a centralized cloud provider",
+          ],
+          answer: 1,
+          explain:
+            "Talus plans to evolve its Leader network to fully decentralized, permissionless participation.",
+        },
+        {
+          id: "q61",
+          text: "Talus’s Litepaper suggests developers can integrate DeFi with LLM tools inside agents. Which marketplace would such tools likely be listed in?",
+          options: [
+            "Agent Marketplace",
+            "Tool Marketplace",
+            "NFT Marketplace",
+            "Storage Marketplace",
+          ],
+          answer: 1,
+          explain:
+            "LLM wrappers or DeFi connectors are Talus Tools that would be published in the Tool Marketplace.",
+        },
+        {
+          id: "q62",
+          text: "Which of the following is a reason Talus uses a hybrid off-chain/on-chain model for compute?",
+          options: [
+            "To guarantee zero-latency forever",
+            "To allow complex AI compute off-chain while preserving on-chain auditability and coordination",
+            "To remove on-chain identity",
+            "To prevent any scaling",
+          ],
+          answer: 1,
+          explain:
+            "Hybrid models enable heavy compute off-chain and preserve on-chain coordination, identity, and verifiability.",
+        },
+        {
+          id: "q63",
+          text: "Which of the following describes how AaaS can benefit existing dApps?",
+          options: [
+            "By removing the need for any automation",
+            "By providing composable autonomous agents that improve service quality through automation",
+            "By replacing their tokens",
+            "By prohibiting integrations",
+          ],
+          answer: 1,
+          explain:
+            "AaaS enables dApps to integrate composed agents to automate tasks and provide enhanced services.",
+        },
+        {
+          id: "q64",
+          text: "Which part of Talus is expected to provide developer-facing high-performance capabilities for AI apps?",
+          options: [
+            "The Nexus protocol and NOP packages on Sui Move",
+            "The front-end only",
+            "Third-party app stores",
+            "Only off-chain vendor services",
+          ],
+          answer: 0,
+          explain:
+            "Nexus and its on-chain NOP packages provide the developer-facing infrastructure for AI apps.",
+        },
+        {
+          id: "q65",
+          text: "Which tokenomic concept in the litepaper aims to align network usage with token scarcity?",
+          options: [
+            "Unlimited emission schedule",
+            "Deflationary model with burning when revenue is low",
+            "Token giveaways every day",
+            "Fixed high inflation forever",
+          ],
+          answer: 1,
+          explain:
+            "Talus describes a deflationary dynamic where priority fee income can be burned to control supply when revenue is low.",
+        },
+        {
+          id: "q66",
+          text: "What does the litepaper suggest about the long-term distribution of protocol income as the Leader network decentralizes?",
+          options: [
+            "Income will be absorbed by Talus Labs",
+            "Income will be redirected to the Loyalty Reward Program pool and the Treasury",
+            "Income will stop",
+            "Income will go to external cloud vendors",
+          ],
+          answer: 1,
+          explain:
+            "As decentralization matures, income is redirected to LRP and the Treasury to reward contributors and growth.",
+        },
+        {
+          id: "q67",
+          text: "What kind of user interactions does the litepaper emphasize Talus agents will support?",
+          options: [
+            "Only static browsing",
+            "Interactive, autonomous actions including delegated asset management and task execution",
+            "Only manual approvals for each action",
+            "Printing documents",
+          ],
+          answer: 1,
+          explain:
+            "Agents are expected to perform interactive, autonomous actions such as delegated asset management.",
+        },
+        {
+          id: "q68",
+          text: "Which term best matches Talus’s vision for agent workflows and modular tool composition?",
+          options: [
+            "Monolithic applications",
+            "Composable workflows and modular Talus Tools",
+            "Single monolithic contract",
+            "Static data stores",
+          ],
+          answer: 1,
+          explain:
+            "Talus emphasizes composability via modular Talus Tools and Talus Workflows.",
+        },
+        {
+          id: "q69",
+          text: "How does the litepaper frame the role of the Nexus protocol in economic terms?",
+          options: [
+            "Only a research demo with no economic model",
+            "A mechanism to capture protocol-native revenue through usage, not emissions",
+            "A centralized revenue stream for Talus Labs only",
+            "An ad-driven revenue model",
+          ],
+          answer: 1,
+          explain:
+            "Nexus is expected to capture native revenue through usage, creating sustainable value rather than relying on emissions.",
+        },
+        {
+          id: "q70",
+          text: "Which of the following is part of Talus’s strategy to encourage early adoption of Nexus?",
+          options: [
+            "No incentives at all",
+            "Nexus Subsidy and Loyalty Reward Program to reward early users and stakers",
+            "Immediate decentralization with no bootstrapping",
+            "Blocking third-party tools",
+          ],
+          answer: 1,
+          explain:
+            "Talus uses Nexus Subsidy and LRP to incentivize early usage and participation.",
+        },
+        {
+          id: "q71",
+          text: "What is the litepaper’s stance on decentralization versus initial availability?",
+          options: [
+            "Always decentralized with no bootstrapping",
+            "Practical bootstrapping: start with reliable initial leaders, then decentralize over time",
+            "Never decentralize",
+            "Decentralize instantly without safeguards",
+          ],
+          answer: 1,
+          explain:
+            "Talus chooses practical bootstrapping to ensure availability while planning for gradual decentralization.",
+        },
+        {
+          id: "q72",
+          text: "Which piece in Nexus is maintained by the Talus team and serves as a base for other packages?",
+          options: [
+            "NOP (Nexus Onchain Package)",
+            "The front-end theme",
+            "A closed-source binary",
+            "The off-chain database only",
+          ],
+          answer: 0,
+          explain:
+            "NOP is maintained by Talus and defines common data structures used by other packages.",
+        },
+        {
+          id: "q73",
+          text: "How are agents expected to access external computation resources safely according to TAF?",
+          options: [
+            "Directly without any coordination",
+            "Via Talus Tools and the Leader network with delivery-versus-payment and verification mechanisms",
+            "By sharing private API keys publicly",
+            "By using centralized cloud accounts only",
+          ],
+          answer: 1,
+          explain:
+            "Agents access external resources through Talus Tools and coordinated Leaders with verifiable payment and delivery.",
+        },
+        {
+          id: "q74",
+          text: "Which part of the product array is explicitly described as “consumer-facing”?",
+          options: [
+            "Nexus core protocol",
+            "IDOL.fun",
+            "NOP internals",
+            "Tool Marketplace admin UI",
+          ],
+          answer: 1,
+          explain:
+            "IDOL.fun is described as the first consumer-facing product showcasing agent capabilities.",
+        },
+        {
+          id: "q75",
+          text: "What is the litepaper’s view on the future integration of agents into DAOs and DeFi?",
+          options: [
+            "Agents will have no role",
+            "Agents can automate governance, adaptive DeFi, and autonomous strategies to create new paradigms",
+            "DAOs will ban agents",
+            "Agents will only be used for art",
+          ],
+          answer: 1,
+          explain:
+            "Talus envisions agents automating governance and DeFi strategies, enabling new paradigms.",
+        },
+
+        {
+          id: "q76",
+          text: "Which of the following best captures how revenue flows are designed when protocol revenue is healthy?",
+          options: [
+            "Fees are burned; nothing is distributed",
+            "Priority fees are distributed to Nexus Leaders and later to LRP and Treasury as decentralization matures",
+            "All fees go to external vendors",
+            "Fees are given to random users",
+          ],
+          answer: 1,
+          explain:
+            "When revenue is above threshold, fees are distributed to Leaders and later to LRP/Treasury in decentralized stages.",
+        },
+        {
+          id: "q77",
+          text: "What is the litepaper’s description of how an agent might be composed by a developer?",
+          options: [
+            "By deploying a single huge smart contract only",
+            "By combining Talus Tools from the Tool Marketplace into workflows with defined permissions",
+            "By hardcoding API keys into front-end code",
+            "By writing only SQL scripts",
+          ],
+          answer: 1,
+          explain:
+            "Developers compose agents by combining Talus Tools into workflows with permission and capability controls.",
+        },
+        {
+          id: "q78",
+          text: 'The litepaper asserts Talus is "chain-native" for AI. What does that imply?',
+          options: [
+            "AI is implemented as a centralized cloud",
+            "Talus is purpose-built as a blockchain-native protocol for agent functionality from day one",
+            "Talus ignores blockchain principles",
+            "AI models are never referenced on-chain",
+          ],
+          answer: 1,
+          explain:
+            "Being chain-native means Talus is designed as a blockchain-first protocol to support agents natively.",
+        },
+        {
+          id: "q79",
+          text: "Which of the following is a direct implication of treating tools and workflows as modular components?",
+          options: [
+            "Hard-to-reuse code",
+            "Easier composition, testing, and marketplace-driven improvements",
+            "Increased monolithic lock-in",
+            "Less discoverability",
+          ],
+          answer: 1,
+          explain:
+            "Modularity enables easier composition, testing, and improvement via marketplace incentives.",
+        },
+        {
+          id: "q80",
+          text: "What happens when a user spends gas fees on Nexus workflows, per the litepaper?",
+          options: [
+            "They are only recorded off-chain",
+            "They become eligible for portions of the Nexus subsidy in $US",
+            "They get nothing in return",
+            "They are banned from using tools",
+          ],
+          answer: 1,
+          explain:
+            "Users who spend workflow gas become eligible to claim portions of the Nexus subsidy paid in $US.",
+        },
+        {
+          id: "q81",
+          text: "Which of these best describes Talus’s target market for its initial launch?",
+          options: [
+            "Only enterprise cloud providers",
+            "Developers and consumer apps that can benefit from autonomous agents and automation",
+            "Only NFT artists",
+            "Only exchanges",
+          ],
+          answer: 1,
+          explain:
+            "Talus targets developers and consumer apps that benefit from automation via autonomous agents.",
+        },
+        {
+          id: "q82",
+          text: "Which of the following is called out as a potential early flagship application for Talus?",
+          options: [
+            "A cryptocurrency exchange",
+            "IDOL.fun and Talus Vision",
+            "A decentralized VPN",
+            "An email client",
+          ],
+          answer: 1,
+          explain:
+            "Talus Vision and IDOL.fun are highlighted as flagship applications to bootstrap ecosystem demand.",
+        },
+        {
+          id: "q83",
+          text: "What is the litepaper’s stated approach to balancing security and performance for agent execution?",
+          options: [
+            "Force everything on-chain regardless of cost",
+            "Allow developers to choose hybrid patterns: on-chain coordination; off-chain compute where needed",
+            "Use only centralized servers",
+            "Do not consider security",
+          ],
+          answer: 1,
+          explain:
+            "Talus offers hybrid patterns enabling on-chain coordination and off-chain compute to balance security and performance.",
+        },
+        {
+          id: "q84",
+          text: "Which of the following is true about the Loyalty Reward Program’s APY behavior in the litepaper?",
+          options: [
+            "APY decreases over time automatically",
+            "APY increases over time and scales linearly with deposit amount (as a temporary program)",
+            "APY is fixed at zero",
+            "APY is randomized daily",
+          ],
+          answer: 1,
+          explain:
+            "LRP’s APY is described as increasing over time and scaling linearly with deposit size until staking launches.",
+        },
+        {
+          id: "q85",
+          text: "How does Talus view community and ecosystem growth in relation to token demand?",
+          options: [
+            "Community growth is irrelevant",
+            "Community growth via product adoption fuels token demand and a self-reinforcing cycle",
+            "Token demand is independent of product usage",
+            "Decrease in products increases token demand",
+          ],
+          answer: 1,
+          explain:
+            "Talus envisions product-led community growth feeding token demand in a self-reinforcing cycle.",
+        },
+        {
+          id: "q86",
+          text: "What is the expected relationship between Agent Marketplaces and tool specialization?",
+          options: [
+            "Agent Marketplaces reduce need for specialized tools",
+            "Agent Marketplaces increase demand for specialized, high-performing tools",
+            "Agent Marketplaces only use general-purpose tools",
+            "Agent Marketplaces ban new tools",
+          ],
+          answer: 1,
+          explain:
+            "Agent Marketplaces create demand for specialized tools, encouraging developers to build better tools.",
+        },
+        {
+          id: "q87",
+          text: "Which of the following is true about Talus’s supply management mechanisms?",
+          options: [
+            "Supply is infinite with no controls",
+            "Dual-track protocol income system: burn fees when revenue low; distribute when revenue high",
+            "Supply cannot be modified",
+            "Supply is reduced randomly",
+          ],
+          answer: 1,
+          explain:
+            "Talus uses a dual-track system to manage supply: burn income if revenue is low, distribute when revenue is high.",
+        },
+        {
+          id: "q88",
+          text: "Which of the following describes how Talus intends to make Nexus accessible to non-developers?",
+          options: [
+            "Never accessible to non-developers",
+            "Talus Vision (no-code visual workflow builder) enables non-coders to design and deploy agents",
+            "Only via command line tools",
+            "Only through paid consulting",
+          ],
+          answer: 1,
+          explain:
+            "Talus Vision is a no-code tool to make Nexus accessible for non-developers.",
+        },
+        {
+          id: "q89",
+          text: "What is a fundamental claim Talus makes about its position relative to other chains regarding AI?",
+          options: [
+            "Talus is retrofitting AI onto existing chains",
+            "Talus is chain-native and purpose-built for autonomous on-chain intelligence",
+            "Talus avoids AI entirely",
+            "Talus relies solely on other blockchains for intelligence",
+          ],
+          answer: 1,
+          explain:
+            "Talus positions itself as chain-native and purpose-built for on-chain autonomous intelligence rather than retrofitting.",
+        },
+        {
+          id: "q90",
+          text: "According to the litepaper, what can workflows include besides tool calls?",
+          options: [
+            "Only tool calls are allowed",
+            "Conditional triggers and scheduled tasks",
+            "Only single-step synchronous calls",
+            "Only token transfers",
+          ],
+          answer: 1,
+          explain:
+            "Workflows can include conditional triggers and scheduled tasks to enable automation-as-a-service.",
+        },
+        {
+          id: "q91",
+          text: "What type of applications does Talus expect AaaS to extend its techniques to?",
+          options: [
+            "Legacy desktop apps only",
+            "Existing Web3 dApps and protocols that benefit from automation and agent capabilities",
+            "Only mobile games",
+            "Only NFT minters",
+          ],
+          answer: 1,
+          explain:
+            "AaaS aims to bring Talus techniques to existing dApps and protocols to enhance automation.",
+        },
+        {
+          id: "q92",
+          text: "Which of the following is a stated benefit for staking $US to run coordination nodes?",
+          options: [
+            "Access to a private beta only",
+            "Share in revenue generated from payments and participate in Nexus leadership",
+            "Free NFTs only",
+            "Exemption from governance",
+          ],
+          answer: 1,
+          explain:
+            "Stakers can run nodes, share in revenue, and participate in network coordination and governance.",
+        },
+        {
+          id: "q93",
+          text: "What is the litepaper’s position on future protocol upgrades?",
+          options: [
+            "Upgrades are not planned",
+            "Upgrades will be supported and flow through $US utility, aligning incentives",
+            "Upgrades will be done by a single vendor only",
+            "All upgrades will be paid in fiat",
+          ],
+          answer: 1,
+          explain:
+            "Future protocol upgrades are expected to flow through $US utility, aligning incentives around token usage.",
+        },
+        {
+          id: "q94",
+          text: "Which of the following best summarizes the litepaper’s closing claim about Talus?",
+          options: [
+            "Talus is one of many similar retrofits with no unique positioning",
+            "Talus is the first protocol purpose-built for autonomous, on-chain intelligence with chain-native design",
+            "Talus focuses only on NFTs",
+            "Talus is a simple experiment with no roadmap",
+          ],
+          answer: 1,
+          explain:
+            "The conclusion states Talus is uniquely positioned as a chain-native protocol for autonomous on-chain intelligence.",
+        },
+        {
+          id: "q95",
+          text: "Which of these is explicitly mentioned as a use case enabled by Talus agents?",
+          options: [
+            "Manual-only governance",
+            "Automated governance and adaptive DeFi protocols",
+            "Static website hosting",
+            "Offline banking only",
+          ],
+          answer: 1,
+          explain:
+            "The litepaper highlights automated governance and adaptive DeFi as agent-enabled use cases.",
+        },
+        {
+          id: "q96",
+          text: "What type of marketplace is the Idol Launchpad part of?",
+          options: [
+            "Tool Marketplace (TM)",
+            "Agent Marketplace (AM) for launching Twitter-based chat agents (IDOLs)",
+            "Decentralized exchange",
+            "Storage market",
+          ],
+          answer: 1,
+          explain:
+            "Idol Launchpad is an Agent Marketplace feature for launching IDOL chat agents.",
+        },
+        {
+          id: "q97",
+          text: "What is one of the litepaper’s stated outcomes once Talus adoption grows?",
+          options: [
+            "Decreased developer interest",
+            "Self-reinforcing growth where tools, agents, and apps compound network effects and value to $US",
+            "A closed ecosystem only accessible to a few",
+            "Complete centralization",
+          ],
+          answer: 1,
+          explain:
+            "Talus expects a self-reinforcing cycle where adoption increases tool/agent creation and token value accrual.",
+        },
+        {
+          id: "q98",
+          text: "Which of the following best describes the litepaper’s balance between decentralization and availability?",
+          options: [
+            "Immediate decentralization with no resiliency concerns",
+            "Bootstrapped availability with an initial leader setup, then gradual decentralization to preserve liveness",
+            "Centralization preferred over decentralization always",
+            "No plan for availability",
+          ],
+          answer: 1,
+          explain:
+            "Talus plans to bootstrap availability first and gradually decentralize to a permissionless Leader network.",
+        },
+        {
+          id: "q99",
+          text: "Which of the following is NOT a named element in the litepaper product array?",
+          options: [
+            "Nexus",
+            "Talus Vision",
+            "IDOL.fun",
+            "Talus Bank (explicitly named)",
+          ],
+          answer: 3,
+          explain:
+            'Nexus, Talus Vision, and IDOL.fun are named; "Talus Bank" is not explicitly named in the litepaper.',
+        },
+        {
+          id: "q100",
+          text: "Which overarching theme best captures the Talus litepaper message?",
+          options: [
+            "A centralized AI cloud service model",
+            "A chain-native, modular, verifiable foundation for autonomous, economically productive agents",
+            "A purely NFT-focused protocol",
+            "A simple token sale with no product",
+          ],
+          answer: 1,
+          explain:
+            "The litepaper centers on building a chain-native, modular, and verifiable foundation for autonomous agents.",
+        },
+      ];
+
+      // Helper to get n random questions from the full array
+      function getRandomQuestions(arr, n) {
+        const shuffled = arr.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled.slice(0, n);
+      }
+
+      // Use a random 10-question subset for this session
+      let QUIZ_QUESTIONS = getRandomQuestions(QUESTIONS, 10);
+
+      // Shuffle the selected 10 questions for extra randomness
+      QUIZ_QUESTIONS = getRandomQuestions(
+        QUIZ_QUESTIONS,
+        QUIZ_QUESTIONS.length
+      );
+
+      // ========== STATE & STORAGE KEYS ==========
+      const STORAGE_KEY = "talus_school_quiz_v1";
+      const LEADER_KEY = "talus_school_leaderboard_v1";
+
+      // state only holds index and answers; score will be computed on demand
+      let state = {
+        currentIndex: 0,
+        answers: {}, // {questionId: selectedIndex}
+      };
+
+      function saveState() {
+        const toSave = {
+          currentIndex: state.currentIndex,
+          answers: state.answers,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      }
+
+      function loadState() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            // Basic validation
+            if (parsed && typeof parsed === "object") {
+              if (typeof parsed.currentIndex === "number")
+                state.currentIndex = parsed.currentIndex;
+              if (parsed.answers && typeof parsed.answers === "object")
+                state.answers = parsed.answers;
+            }
+          } catch (e) {}
+        }
+      }
+
+      function resetState() {
+        state = { currentIndex: 0, answers: {} };
+        saveState();
+        render();
+      }
+
+      // ========= UI references =========
+      const qText = document.getElementById("questionText");
+      const opts = document.getElementById("options");
+      const progressBar = document.getElementById("progressBar");
+      const scoreBadge = document.getElementById("scoreBadge");
+      const submitBtn = document.getElementById("submitBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const explainEl = document.getElementById("explain");
+      const qCountEl = document.getElementById("qCount");
+      const resetBtn = document.getElementById("resetBtn");
+      const leaderPreview = document.getElementById("leaderPreview");
+      const saveScoreBtn = document.getElementById("saveScoreBtn");
+
+      // Shuffle helper (optional)
+      function shuffle(a) {
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      // compute score deterministically from answers
+      function computeScore() {
+        let s = 0;
+        for (const q of QUIZ_QUESTIONS) {
+          if (
+            typeof state.answers[q.id] !== "undefined" &&
+            Number(state.answers[q.id]) === q.answer
+          )
+            s++;
+        }
+        return s;
+      }
+
+      // ========== Render ==========
+      function render() {
+        const total = QUIZ_QUESTIONS.length;
+        qCountEl.textContent = total;
+
+        // clamp index
+        if (state.currentIndex >= total) state.currentIndex = total - 1;
+        if (state.currentIndex < 0) state.currentIndex = 0;
+
+        // if all answered, show finish
+        if (Object.keys(state.answers).length === total) {
+          showFinish();
+          return;
+        }
+
+        const q = QUIZ_QUESTIONS[state.currentIndex];
+        qText.textContent = q.text;
+
+        // options
+        opts.innerHTML = "";
+        q.options.forEach((optText, idx) => {
+          const div = document.createElement("div");
+          div.className = "option";
+          div.setAttribute("data-index", idx);
+          div.innerHTML = `${String.fromCharCode(65 + idx)}. ${optText}`;
+          // Mark previously selected
+          const saved = state.answers[q.id];
+          if (typeof saved !== "undefined" && Number(saved) === idx)
+            div.classList.add("selected");
+          div.onclick = () => {
+            // only allow selecting before submission
+            const submitted = !!document.body.getAttribute("data-submitted");
+            if (submitted) return;
+            // remove other selected
+            for (const node of opts.querySelectorAll(".option"))
+              node.classList.remove("selected");
+            div.classList.add("selected");
+            state.answers[q.id] = idx;
+            saveState();
+          };
+          opts.appendChild(div);
+        });
+
+        // progress - show position in quiz
+        const pct = Math.round(
+          ((state.currentIndex + 1) / Math.max(1, total)) * 100
+        );
+        progressBar.style.width = pct + "%";
+        scoreBadge.textContent = `Score: ${computeScore()}`;
+
+        // reset explain and buttons
+        explainEl.style.display = "none";
+        nextBtn.style.display = "none";
+        submitBtn.style.display = "inline-block";
+        document.body.removeAttribute("data-submitted");
+
+        updateLeaderboardPreview();
+      }
+
+      // ========== Submission Logic ==========
+      function submitAnswer() {
+        const q = QUIZ_QUESTIONS[state.currentIndex];
+        const selected = state.answers[q.id];
+        if (typeof selected === "undefined") {
+          alert("Please select an option.");
+          return;
+        }
+
+        // mark submitted
+        document.body.setAttribute("data-submitted", "true");
+
+        // highlight options
+        for (const node of opts.querySelectorAll(".option")) {
+          node.classList.remove("selected", "correct", "wrong");
+          const idx = Number(node.getAttribute("data-index"));
+          if (idx === q.answer) node.classList.add("correct");
+          if (idx === selected && idx !== q.answer) node.classList.add("wrong");
+        }
+
+        // explanation
+        explainEl.style.display = "block";
+        explainEl.textContent =
+          (Number(selected) === q.answer ? "✅ Correct. " : "❌ Not quite. ") +
+          q.explain;
+
+        // next button (go to next question or finish)
+        nextBtn.style.display = "inline-block";
+        submitBtn.style.display = "none";
+        scoreBadge.textContent = `Score: ${computeScore()}`;
+      }
+
+      function nextQuestion() {
+        if (state.currentIndex < QUIZ_QUESTIONS.length - 1) {
+          state.currentIndex += 1;
+          saveState();
+          render();
+        } else {
+          // finished
+          showFinish();
+        }
+      }
+
+      function showFinish() {
+        const total = QUIZ_QUESTIONS.length;
+        const score = computeScore();
+        qText.textContent = `Finished — You scored ${score} / ${total}`;
+        opts.innerHTML = "";
+        explainEl.style.display = "block";
+        explainEl.textContent =
+          "Nice work! You can save your score to the local leaderboard, reset progress to try again, or review questions.";
+        submitBtn.style.display = "none";
+        nextBtn.style.display = "none";
+        progressBar.style.width = "100%";
+        scoreBadge.textContent = `Score: ${score}`;
+        updateLeaderboardPreview();
+      }
+
+      // ========== Leaderboard (localStorage) ==========
+      function getLeaderboard() {
+        const raw = localStorage.getItem(LEADER_KEY);
+        if (!raw) return [];
+        try {
+          return JSON.parse(raw) || [];
+        } catch (e) {
+          return [];
+        }
+      }
+      function saveToLeaderboard(name, score) {
+        if (!name) return;
+        const lb = getLeaderboard();
+        lb.push({
+          name: name.trim().slice(0, 24),
+          score,
+          date: new Date().toISOString(),
+        });
+        // sort desc and keep top 10
+        lb.sort(
+          (a, b) => b.score - a.score || new Date(b.date) - new Date(a.date)
+        );
+        localStorage.setItem(LEADER_KEY, JSON.stringify(lb.slice(0, 10)));
+        updateLeaderboardPreview();
+      }
+      // function updateLeaderboardPreview() {
+      //   const lb = getLeaderboard();
+      //   if (!lb.length) {
+      //     leaderPreview.textContent = "—";
+      //     return;
+      //   }
+      //   leaderPreview.textContent = `lb.slice(0,3).map((r,i)=> ${i + 1}. ${
+      //     r.name
+      //   } (${r.score})).join(' • ')`;
+      // }
+
+      function updateLeaderboardPreview() {
+        const lb = getLeaderboard();
+        if (!lb.length) {
+          leaderPreview.textContent = "—";
+          updateLeaderboardFull();
+          return;
+        }
+        leaderPreview.textContent = lb
+          .slice(0, 3)
+          .map((r, i) => `${i + 1}. ${r.name} (${r.score})`)
+          .join(" • ");
+        updateLeaderboardFull();
+      }
+
+      function updateLeaderboardFull() {
+        const lb = getLeaderboard();
+        const leaderboardFull = document.getElementById("leaderboardFull");
+        if (!leaderboardFull) return;
+        if (!lb.length) {
+          leaderboardFull.style.display = "none";
+          leaderboardFull.innerHTML = "";
+          return;
+        }
+        leaderboardFull.style.display = "block";
+        leaderboardFull.innerHTML =
+          '<strong>Leaderboard (Top 10):</strong><ol style="margin:8px 0 0 20px; padding:0;">' +
+          lb
+            .map(
+              (r, i) =>
+                `<li>${r.name} <span style="color:var(--talus-green);font-weight:600;">(${r.score})</span></li>`
+            )
+            .join("") +
+          "</ol>";
+      }
+
+      // ========== events ==========
+      submitBtn.onclick = submitAnswer;
+      nextBtn.onclick = nextQuestion;
+      resetBtn.onclick = () => {
+        if (
+          confirm(
+            "Reset quiz progress? (This will clear your saved answers but not the leaderboard)"
+          )
+        ) {
+          // clear only quiz progress
+          localStorage.removeItem(STORAGE_KEY);
+          state = { currentIndex: 0, answers: {} };
+          render();
+        }
+      };
+
+      saveScoreBtn.onclick = () => {
+        const name = prompt(
+          "Enter a display name for the local leaderboard (max 24 chars):"
+        );
+        if (!name) return;
+        saveToLeaderboard(name, computeScore());
+        alert("Saved locally. Leaderboard preview updated.");
+      };
+
+      // ========== init ==========
+      (function init() {
+        loadState();
+        // if already completed, show finish; else render
+        const total = QUIZ_QUESTIONS.length;
+        if (Object.keys(state.answers).length === total && total > 0) {
+          showFinish();
+        } else {
+          render();
+        }
+      })();
+    </script>
+  </body>
+</html>
